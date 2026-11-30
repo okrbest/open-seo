@@ -1,6 +1,6 @@
 # Agent guidance
 
-<!-- spec-workflow v1.3.0: handoff -->
+<!-- spec-workflow v1.4.0: handoff -->
 
 ## spec-kit + Superpowers 워크플로
 
@@ -13,7 +13,7 @@ spec-kit 스킬은 .claude/skills, .agents/skills, .cursor/skills에 있다. Sup
 
 ### 요청을 먼저 분류한다
 
-<!-- spec-workflow v1.3.0: routing -->
+<!-- spec-workflow v1.4.0: routing -->
 
 의도 → 관련 지침·기존 산출물·작업 상태 → 영향 범위 순으로 확인한다. 아래를 위에서부터 적용한다.
 

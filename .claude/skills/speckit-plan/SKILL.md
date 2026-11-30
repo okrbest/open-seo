@@ -7,14 +7,14 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:project-workflow
-  version: 1.3.0
+  version: 1.4.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
 # Speckit Plan Skill
 
-<!-- spec-workflow v1.3.0: project -->
+<!-- spec-workflow v1.4.0: project -->
 ## Project workflow
 
 Read `.specify/memory/constitution.md` and `docs/maintainers/fork/workflow.md` from the repository root.

@@ -124,4 +124,4 @@ Superpowers 규율은 자동으로 적용되지 않는다. 설치되지 않은 �
 
 **Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
 
-<!-- spec-workflow v1.3.0 -->
+<!-- spec-workflow v1.4.0 -->
