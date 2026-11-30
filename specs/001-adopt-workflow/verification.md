@@ -86,6 +86,7 @@ Codex는 예전 마켓플레이스로 설치한 항목이 읽히지 않던 상�
 
 ## 남은 작업
 
+사용자 확인을 받아 2026-12-01에 `main`으로 `--ff-only` 반영했다. push는 하지 않았다.
+
 - Cursor의 새 Agent 대화에서 Superpowers 스킬 목록을 확인한다. 없으면 `/add-plugin superpowers`로 설치한다.
 - 세 에이전트에서 표준 문서 11의 분류 시나리오와 작은 기능의 종단 흐름을 실행하고 이 문서에 결과를 더한다.
-- 사용자 확인을 받아 `main`에 `--ff-only`로 반영한다. 반영 뒤 `.git/spec-workflow-adopt.env`를 지운다.

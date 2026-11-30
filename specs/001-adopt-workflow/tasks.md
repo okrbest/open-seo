@@ -14,5 +14,5 @@
 - [x] T012 품질 게이트를 다시 실행해서 기준선과 비교한다
 - [x] T013 Claude Code와 Codex의 새 세션에서 문맥 파일과 스킬을 확인한다
 - [ ] T014 Codex·Cursor에 Superpowers를 설치하고 세 에이전트에서 분류 시나리오와 종단 흐름을 확인한다(`verification.md`의 미검증 항목)
-- [ ] T015 사용자 확인을 받아 `main`에 선형으로 반영한다
+- [x] T015 사용자 확인을 받아 `main`에 선형으로 반영한다
 - [x] T016 표준 v1.4.0을 다시 적용한다(앱별 상태 확인 스크립트, 판 표기, preset 재합성). Codex의 Superpowers 설치를 확인했다
