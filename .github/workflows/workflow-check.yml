@@ -1,4 +1,4 @@
-# spec-workflow v1.3.0
+# spec-workflow v1.4.0
 name: Workflow wiring
 
 on:
@@ -23,4 +23,5 @@ jobs:
       - run: node .specify/scripts/tests/workflow-env.test.mjs
       - run: node .specify/scripts/tests/workflow-wiring.test.mjs
       - run: node .specify/scripts/tests/upgrade-integrations.test.mjs
+      - run: node .specify/scripts/tests/agent-setup.test.mjs
       - run: node .specify/scripts/tests/upstream-sync.test.mjs

@@ -1,4 +1,4 @@
-// spec-workflow v1.3.0
+// spec-workflow v1.4.0
 // Reads .specify/workflow.env, the one place a project keeps its workflow values.
 // The file is also `source`d by bash, so only the subset both can read is accepted:
 // KEY=value without spaces, KEY="double quoted" (\" \\ \$ \` escapes) or KEY='single quoted'.
@@ -98,6 +98,10 @@ export function agentsOf(env) {
 }
 
 export const skillDirOf = agent => AGENT_SKILL_DIRS[agent];
+
+// Skills every integration carries, named without the `speckit-` prefix. The core ones are composed with the preset.
+export const CORE_SKILLS = ['specify', 'plan', 'tasks', 'implement', 'clarify', 'analyze', 'checklist', 'constitution', 'converge'];
+export const skillsOf = env => [...CORE_SKILLS, 'agent-context-update', ...(isFork(env) ? ['sync'] : [])];
 
 export const contextFilesOf = env => env.WORKFLOW_CONTEXT_FILES.split(/\s+/).filter(Boolean);
 
