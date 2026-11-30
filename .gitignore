@@ -53,3 +53,10 @@ dist/
 
 # built by `stripe apps upload`
 deploy/stripe-app/.build/
+
+# spec-workflow v1.3.0: local state and scratch, never portable project instructions
+/.specify/feature.json
+/.worktrees/
+/.superpowers/
+/docs/superpowers/
+/.claude/settings.local.json

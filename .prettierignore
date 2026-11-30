@@ -19,3 +19,11 @@ src/worker-configuration.d.ts
 web/
 # rewritten by `stripe apps upload` in its own format
 deploy/stripe-app/stripe-app.json
+
+# spec-kit managed files are hash-pinned by their integration manifests; a
+# reformat breaks `node .specify/scripts/check-workflow-wiring.mjs`
+.specify/
+.claude/skills/speckit-*/
+.cursor/skills/
+# rewritten by `.specify/scripts/bash/upstream-sync.sh update`
+docs/maintainers/fork/upstream-unmerged-commits.md

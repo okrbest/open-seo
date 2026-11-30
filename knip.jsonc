@@ -44,6 +44,8 @@
     // Skill-bundled scripts, run by hand from the skill's instructions
     "!.agents/**",
     "!.claude/**",
+    // spec-kit workflow checks, run with plain `node` (see docs/maintainers/fork/workflow.md)
+    "!.specify/**",
   ],
   "ignore": ["drizzle/remote-d1.config.ts"],
   // GitHub CLI, used by deploy:prod; installed system-wide, not via npm
