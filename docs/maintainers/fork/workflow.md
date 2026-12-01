@@ -227,16 +227,38 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 
 원본 동기화에서 충돌이 나면 이 목록을 기준으로 해결한다.
 
-| 파일                                   | 수정 내용                                                                                                                                                                 | 이유                                                                                                                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md`                            | 첫 제목 아래에 `## spec-kit + Superpowers 워크플로` 블록을 넣었다. agent-context가 그 안의 `<!-- SPECKIT START -->` 구간을 갱신한다. 그 구간은 `prettier-ignore`로 감쌌다 | Claude·Codex·Cursor가 함께 읽는 문맥 파일이다. 충돌하면 원본의 변경을 받고 블록을 첫 제목 아래에 유지한다                                                                                   |
-| `.gitignore`                           | 끝에 로컬 상태와 임시 경로(`.specify/feature.json`, `.worktrees/`, `.superpowers/`, `docs/superpowers/`, `.claude/settings.local.json`)를 더했다                          | 개인 상태와 임시 설계 문서가 추적되지 않게 한다                                                                                                                                             |
-| `.prettierignore`                      | 끝에 `.specify/`, `.claude/skills/speckit-*/`, `.cursor/skills/`, ledger를 더했다                                                                                         | spec-kit 관리 파일은 manifest 해시로 고정되고, ledger는 도구가 다시 쓴다                                                                                                                    |
-| `knip.jsonc`                           | `project`에 `!.specify/**`를 더했다                                                                                                                                       | 워크플로 검사 스크립트는 앱의 모듈 그래프 밖에서 `node`로 실행한다                                                                                                                          |
-| `src/server/features/sam/samSkills.ts` | 이름이 `speckit-`로 시작하는 스킬을 제품 안의 AI 도우미(SAM)에 싣지 않는다                                                                                                | spec-kit 스킬은 `.agents/skills/`에 있지만 저장소 개발용이다. spec-kit이 frontmatter를 만들기 때문에 `metadata.internal` 표시를 넣을 수 없다. 이 줄이 없으면 `samSkills.test.ts`가 실패한다 |
+| 파일                                    | 수정 내용                                                                                                                                                                 | 이유                                                                                                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                             | 첫 제목 아래에 `## spec-kit + Superpowers 워크플로` 블록을 넣었다. agent-context가 그 안의 `<!-- SPECKIT START -->` 구간을 갱신한다. 그 구간은 `prettier-ignore`로 감쌌다 | Claude·Codex·Cursor가 함께 읽는 문맥 파일이다. 충돌하면 원본의 변경을 받고 블록을 첫 제목 아래에 유지한다                                                                                   |
+| `.gitignore`                            | 끝에 로컬 상태와 임시 경로(`.specify/feature.json`, `.worktrees/`, `.superpowers/`, `docs/superpowers/`, `.claude/settings.local.json`)를 더했다                          | 개인 상태와 임시 설계 문서가 추적되지 않게 한다                                                                                                                                             |
+| `.prettierignore`                       | 끝에 `.specify/`, `.claude/skills/speckit-*/`, `.cursor/skills/`, ledger를 더했다                                                                                         | spec-kit 관리 파일은 manifest 해시로 고정되고, ledger는 도구가 다시 쓴다                                                                                                                    |
+| `knip.jsonc`                            | `project`에 `!.specify/**`를 더했다                                                                                                                                       | 워크플로 검사 스크립트는 앱의 모듈 그래프 밖에서 `node`로 실행한다                                                                                                                          |
+| `src/server/features/sam/samSkills.ts`  | 이름이 `speckit-`로 시작하는 스킬을 제품 안의 AI 도우미(SAM)에 싣지 않는다                                                                                                | spec-kit 스킬은 `.agents/skills/`에 있지만 저장소 개발용이다. spec-kit이 frontmatter를 만들기 때문에 `metadata.internal` 표시를 넣을 수 없다. 이 줄이 없으면 `samSkills.test.ts`가 실패한다 |
+| `vite.config.ts`                        | `./scripts/i18n/vite-plugin-i18n.ts`의 `i18n()`을 import하고 `plugins` 배열의 맨 앞에 넣었다                                                                              | 화면 문구를 빌드 단계에서 번역 조회로 바꾼다. 충돌하면 원본의 변경을 받고 이 두 줄을 다시 넣는다                                                                                            |
+| `package.json`, `pnpm-lock.yaml`        | `i18n:extract`·`i18n:check` 스크립트와 devDependency `magic-string`을 더했다                                                                                              | 번역 도구의 명령과 의존성이다                                                                                                                                                               |
+| `knip.jsonc` (entry)                    | `src/i18n/runtime.ts`를 entry에 더했다                                                                                                                                    | 이 파일의 export는 플러그인이 만든 코드만 쓴다                                                                                                                                              |
+| `src/client/components/Sidebar.tsx`     | 계정 메뉴의 테마 아래에 `<LanguageDropdownGroup />`을 넣었다(import 한 줄, JSX 한 줄)                                                                                     | 언어 선택                                                                                                                                                                                   |
+| `src/routes/_app/settings/index.tsx`    | 설정의 Appearance에 `<LanguageSetting />`을 넣었다(import 한 줄, JSX 한 줄)                                                                                               | 언어 선택                                                                                                                                                                                   |
+| `src/client/features/auth/AuthPage.tsx` | `AuthPageShell`에 `<LanguageCorner />`를 넣었다(import 한 줄, JSX 한 줄)                                                                                                  | 로그인 전 화면의 언어 선택                                                                                                                                                                  |
 
 원본의 디렉터리에 새로 더한 파일은 `.github/workflows/workflow-check.yml`, 세 에이전트의 `speckit-*` 스킬, `docs/maintainers/fork/`다.
 새 파일이므로 원본 변경과 충돌하지 않는다. 원본이 같은 이름의 파일을 만들면 그때 이 표에 옮긴다.
+
+## 화면 번역을 유지한다
+
+제품 화면(`src/client`, `src/routes`)의 소스는 원본 그대로 영어다. 빌드할 때 `scripts/i18n/`의 Vite 플러그인이 영어 문구를 번역 조회로 바꾸고,
+`src/i18n/runtime.ts`가 브라우저에서 언어를 정해 `src/i18n/locales/<언어>.json`을 불러온다. 조회 키는 영어 원문이므로 번역이 없으면 영어가 그대로 나온다.
+설계와 규칙은 `specs/002-app-i18n-korean/`의 `research.md`와 `contracts/i18n.md`에 있다.
+
+- **화면 소스에서 문구를 `t()`로 감싸지 않는다.** 영어로 쓰면 플러그인이 처리한다. 원본과의 충돌을 만들지 않기 위한 규칙이다.
+- **원본을 받은 뒤**: `pnpm i18n:check`로 미번역과 쓰이지 않는 번역을 확인한다. `pnpm i18n:extract`가 새 문구를 빈 값으로 더하면
+  `specs/002-app-i18n-korean/glossary.md`의 지침대로 번역한다. `pnpm i18n:extract --prune`은 소스에서 사라진 문구를 지운다.
+- **화면에 영어가 남았을 때**: 번역 목록에 그 문구가 없으면 플러그인이 문구로 판별하지 못한 것이다. `scripts/i18n/config.ts`의 규칙에 이름을 더하거나
+  `extraStrings`에 파일과 문구를 적는다. 화면 소스는 고치지 않는다.
+- **번역하지 않을 문구**(제품 이름, 지표 약어)는 값을 원문과 같게 적는다. 빈 값은 미번역으로 집계된다.
+- **언어를 더할 때**: `src/i18n/locales.ts`의 `LOCALES`와 `src/i18n/runtime.ts`의 `catalogs`에 한 줄씩 더하고 `src/i18n/locales/<언어>.json`을 만든다.
+- `pnpm i18n:check`는 번역이 원문에 없는 자리표시를 쓸 때만 실패한다. 미번역은 실패가 아니다. 원본 반영이 번역 때문에 막히면 안 되기 때문이다.
+- 화면 검증은 `PLAYWRIGHT_CHANNEL=chromium pnpm exec playwright test -c tests/playwright.config.ts tests/i18n-korean.spec.ts`로 한다.
 
 ## 표준을 다시 적용한다
 

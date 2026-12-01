@@ -43,10 +43,10 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 | V. spec-kit과 Superpowers  | 통과 | plan·tasks는 spec-kit, 실행은 Superpowers 스킬로 한다                                                                  |
 | VI. 경로와 메모리          | 통과 | 저장소 기준 상대 경로만 쓴다                                                                                           |
 | VII. 한국어로 짧게         | 통과 | 명세는 한국어, 코드·주석·커밋은 영어다. 번역 목록의 한국어는 산출물이다                                                |
-| VIII. 원본과의 차이를 작게 | 통과 | 화면 소스의 문구를 고치지 않는다. 수정하는 원본 소유 파일 6개를 운영 문서의 표와 `UPSTREAM_PROTECTED_PATHS`에 기록한다 |
+| VIII. 원본과의 차이를 작게 | 통과 | 화면 소스의 문구를 고치지 않는다. 수정하는 원본 소유 파일 7개를 운영 문서의 표와 `UPSTREAM_PROTECTED_PATHS`에 기록한다 |
 | IX. 운영과 배포 분리       | 통과 | 배포·릴리스·push는 하지 않는다                                                                                         |
 
-설계 뒤 재검토: 판정이 같다. 원본 소유 파일의 수정은 연결 지점 6개로 한정된다.
+설계 뒤 재검토: 판정이 같다. 원본 소유 파일의 수정은 연결 지점 7개로 한정된다.
 
 ## Project Structure
 
@@ -79,24 +79,26 @@ scripts/i18n/                     # 포크 소유. knip의 entry(scripts/**)에 
 
 src/i18n/                         # 포크 소유
 ├── runtime.ts                    # locale, setLocale, __t, __tf, __tx, __tl
-├── runtime.test.ts
-├── resolveLocale.ts              # 쿠키·선호 언어 → 언어(순수 함수)
+├── translate.test.ts
+├── locales.ts                    # 지원 언어, 쿠키·선호 언어 → 언어(순수 함수)
+├── translate.ts                  # 번역 목록 → 조회 함수(순수 함수)
 ├── LanguageMenu.tsx              # 계정 메뉴와 로그인 전 화면의 언어 선택
 └── locales/ko.json
 
 tests/i18n-korean.spec.ts         # 포크 소유. Playwright
 ```
 
-수정하는 원본 소유 파일은 다음 6개다.
+수정하는 원본 소유 파일은 다음 7개다.
 
-| 파일                                                 | 수정                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `vite.config.ts`                                     | 플러그인 import 한 줄과 `plugins` 배열의 한 줄                     |
-| `package.json`                                       | `i18n:extract`·`i18n:check` 스크립트, `magic-string` devDependency |
-| `pnpm-lock.yaml`                                     | 위 의존성                                                          |
-| `knip.jsonc`                                         | `src/i18n/runtime.ts`를 entry에 더한다(생성 코드만 쓰는 export)    |
-| `src/client/components/ThemePreferenceMenuItems.tsx` | 계정 메뉴에 언어 선택을 더한다(import 한 줄과 JSX 몇 줄)           |
-| `src/client/features/auth/AuthPage.tsx`              | 로그인 전 화면에 언어 선택을 더한다(import 한 줄과 JSX 한 줄)      |
+| 파일                                    | 수정                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `vite.config.ts`                        | 플러그인 import 한 줄과 `plugins` 배열의 한 줄                       |
+| `package.json`                          | `i18n:extract`·`i18n:check` 스크립트, `magic-string` devDependency   |
+| `pnpm-lock.yaml`                        | 위 의존성                                                            |
+| `knip.jsonc`                            | `src/i18n/runtime.ts`를 entry에 더한다(생성 코드만 쓰는 export)      |
+| `src/client/components/Sidebar.tsx`     | 계정 메뉴의 테마 아래에 언어 선택을 더한다(import 한 줄과 JSX 한 줄) |
+| `src/routes/_app/settings/index.tsx`    | 설정의 Appearance에 언어 선택을 더한다(import 한 줄과 JSX 한 줄)     |
+| `src/client/features/auth/AuthPage.tsx` | 로그인 전 화면에 언어 선택을 더한다(import 한 줄과 JSX 한 줄)        |
 
 **Structure Decision**: 빌드 도구는 `scripts/i18n/`, 런타임과 번역 목록은 `src/i18n/`에 둔다. 두 디렉터리는 원본에 없으므로 원본과 충돌하지 않는다.
 `scripts/**/*.test.ts`와 `src/**/*.test.ts`는 기존 Vitest 설정이 이미 포함한다.
@@ -138,7 +140,7 @@ tests/i18n-korean.spec.ts         # 포크 소유. Playwright
 - worktree 준비·재사용 방법과 새 환경으로 전달할 명세 커밋: 명세·계획·태스크를 이 브랜치에 커밋한 뒤 `.worktrees/002-app-i18n-korean`을 만들고 `pnpm install`한다.
 - Superpowers 실행 방식: 분석기·런타임·명령은 이 세션에서 TDD로 순차 실행한다. 번역 작성은 묶음별 서브에이전트로 병렬 실행한다. 태스크 ID는 `tasks.md`의 번호를 그대로 쓴다.
 - 명세 준수·코드 품질 리뷰 방법과 독립 리뷰 지원 여부: 구현 뒤 독립 서브에이전트에게 계약 문서와 diff를 주고 리뷰를 맡긴다.
-- 원본 충돌 가능성과 포크가 수정한 원본 소유 파일에 대한 영향: 위 표의 6개 파일. `vite.config.ts`와 `package.json`은 원본이 자주 고치지만 수정이 한두 줄이다.
+- 원본 충돌 가능성과 포크가 수정한 원본 소유 파일에 대한 영향: 위 표의 7개 파일. `vite.config.ts`와 `package.json`은 원본이 자주 고치지만 수정이 한두 줄이다.
 - 두 DB 방언 영향과 스키마·마이그레이션 필요 여부: 없다.
 - `review-guidelines.md`의 불변 조건 영향: 없다. 서버 코드와 데이터 접근을 바꾸지 않는다.
 - MCP 도구·배포 스킬 변경에 따른 플러그인 버전 올림 필요 여부: 없다.

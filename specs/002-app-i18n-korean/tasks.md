@@ -47,7 +47,7 @@
 
 - [ ] T018 [US2] `src/i18n/runtime.ts`에 `setLocale`(쿠키 저장 뒤 다시 불러오기)을 넣고 쿠키 문자열을 테스트한다(data-model.md의 "언어 선택" 속성)
 - [ ] T019 [US2] `src/i18n/LanguageMenu.tsx`를 만든다. 드롭다운용 항목과 로그인 전 화면용 선택(contracts/i18n.md 6절)
-- [ ] T020 [US2] 연결 지점 두 곳에 넣는다. `src/client/components/ThemePreferenceMenuItems.tsx`, `src/client/features/auth/AuthPage.tsx`
+- [ ] T020 [US2] 연결 지점 세 곳에 넣는다. `src/client/components/Sidebar.tsx`, `src/routes/_app/settings/index.tsx`, `src/client/features/auth/AuthPage.tsx`
 - [ ] T021 [US2] `tests/i18n-korean.spec.ts`에 언어 전환과 유지를 확인하는 테스트를 더한다
 
 ## Phase 5: User Story 4 - 원본을 받아도 번역이 유지되고 빠진 번역을 찾는다 (P2)
@@ -56,7 +56,7 @@
 
 - [ ] T022 [US4] `scripts/i18n/cli.ts`에 `check`(언어별 수와 목록, 자리표시 오류면 종료 코드 1, `--strict`)와 `extract --prune`을 만들고 `package.json`에 `i18n:check`를 더한다. 명령의 동작을 테스트한다
 - [ ] T023 [US4] quickstart.md 5절(새 문구 추가 → 빌드 통과 → 검사 보고)을 실행하고 결과를 기록한다
-- [ ] T024 [US4] `docs/maintainers/fork/workflow.md`에 수정한 원본 소유 파일 6개와 "원본을 받은 뒤 번역을 맞추는 절차"를 적고, `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 해당 경로를 더한다
+- [ ] T024 [US4] `docs/maintainers/fork/workflow.md`에 수정한 원본 소유 파일 7개와 "원본을 받은 뒤 번역을 맞추는 절차"를 적고, `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 해당 경로를 더한다
 
 ## Phase 6: User Story 3 - 날짜와 숫자를 고른 언어의 표기로 본다 (P3)
 
