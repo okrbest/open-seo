@@ -120,6 +120,16 @@ describe("attributes, properties and sinks (R3-R5)", () => {
     );
   });
 
+  it("wraps the default value of a listed parameter", () => {
+    expect(
+      rewrite(
+        `function column(rowLabel = () => "Select row", mode = "Wide mode") {}`,
+      ),
+    ).toBe(
+      `function column(rowLabel = () => __t("Select row"), mode = "Wide mode") {}`,
+    );
+  });
+
   it("wraps each string of a listed array property", () => {
     expect(rewrite(`const plan = { features: ["Unlimited projects"] };`)).toBe(
       `const plan = { features: [__t("Unlimited projects")] };`,

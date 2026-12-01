@@ -198,8 +198,8 @@ export function analyze(
   }
 
   // A destructured prop's default: `{ title = "Untitled" }`.
-  function propDefault(node: ts.BindingElement) {
-    const key = node.propertyName ?? node.name;
+  function propDefault(node: ts.BindingElement | ts.ParameterDeclaration) {
+    const key = (ts.isBindingElement(node) && node.propertyName) || node.name;
     if (!node.initializer) return;
     if (!ts.isIdentifier(key) && !ts.isStringLiteral(key)) return;
     if (config.attributes.test(key.text) || config.properties.test(key.text)) {
@@ -399,8 +399,9 @@ export function analyze(
       localeArgument(node);
     } else if (ts.isNewExpression(node)) localeArgument(node);
     else if (ts.isVariableDeclaration(node)) variable(node);
-    else if (ts.isBindingElement(node)) propDefault(node);
-    else if (ts.isFunctionDeclaration(node)) {
+    else if (ts.isBindingElement(node) || ts.isParameter(node)) {
+      propDefault(node);
+    } else if (ts.isFunctionDeclaration(node)) {
       if (node.name && config.functionNames.test(node.name.text)) returns(node);
     } else if (isStringNode(node) && extra.has(node.text)) extraString(node);
     ts.forEachChild(node, visit);
