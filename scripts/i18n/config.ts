@@ -39,7 +39,8 @@ export const config: I18nConfig = {
     /^src\/client\/widgets\//,
     /^src\/i18n\//,
   ],
-  extraFiles: [],
+  // The pickers live with the runtime but carry UI text of their own.
+  extraFiles: ["src/i18n/LanguageMenu.tsx"],
   attributes: new RegExp(
     `^(aria-label|aria-description|aria-placeholder|aria-valuetext|title|label|description|placeholder|alt|fallback|errorFallback|summary|note|hint|help|text|message|error|cta|heading|subtitle|caption|tooltip)$|(${TEXT_SUFFIX})$`,
   ),

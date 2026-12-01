@@ -27,6 +27,7 @@ import {
   SamSidebarPanel,
 } from "@/client/features/sam/SamSidebarPanel";
 import { ThemePreferenceRadio } from "@/client/components/ThemePreferenceMenuItems";
+import { LanguageDropdownGroup } from "@/i18n/LanguageMenu";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { signOutAndRedirect, useSession } from "@/lib/auth-client";
 import {
@@ -363,6 +364,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     <ThemePreferenceRadio />
                   </div>
                 </DropdownMenuGroup>
+                <LanguageDropdownGroup />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"

@@ -10,6 +10,7 @@ import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { PRIVACY_URL, TERMS_URL } from "@/shared/terms";
 import { signUpStatusQueryOptions } from "./signUpStatus";
 import type { useSocialAuth } from "./useSocialAuth";
+import { LanguageCorner } from "@/i18n/LanguageMenu";
 
 // Public OpenAI client ID for Sign in with ChatGPT, inlined at build time (see
 // vite.config envPrefix). The button renders only when it is set and the
@@ -253,6 +254,7 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
     // the overflow with no way to scroll to it.
     <div className="flex h-[100dvh] flex-col items-center overflow-y-auto bg-background p-4">
       <div className="m-auto flex w-full flex-col items-center">{children}</div>
+      <LanguageCorner />
     </div>
   );
 }

@@ -14,6 +14,9 @@ export type Analysis = {
 
 const RUNTIME = "@/i18n/runtime";
 const LETTER = /\p{L}/u;
+const LOCALE_METHOD = /^toLocale(Date|Time)?String$/;
+const INTL_FORMAT =
+  /^Intl\.(NumberFormat|DateTimeFormat|RelativeTimeFormat|PluralRules|ListFormat)$/;
 const ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
@@ -298,6 +301,28 @@ export function analyze(
     replace(value.getStart(), value.end, `{${call("__t", text, ")")}}`);
   }
 
+  // R9: format in the display language where the call site left the locale
+  // to the browser or asked for en-US. Any other locale is a deliberate choice.
+  function localeArgument(node: ts.CallExpression | ts.NewExpression) {
+    const callee = node.expression;
+    const formats = ts.isNewExpression(node)
+      ? INTL_FORMAT.test(callee.getText())
+      : ts.isPropertyAccessExpression(callee) &&
+        LOCALE_METHOD.test(callee.name.text);
+    if (!formats || !node.arguments) return;
+    const first = node.arguments[0];
+    const isDefault =
+      first &&
+      ((ts.isIdentifier(first) && first.text === "undefined") ||
+        (ts.isArrayLiteralExpression(first) && first.elements.length === 0));
+    if (!first) replace(node.arguments.pos, node.arguments.pos, "__tl()");
+    else if (isDefault) replace(first.getStart(), first.end, "__tl()");
+    else if (ts.isStringLiteral(first) && first.text === "en-US") {
+      replace(first.getStart(), first.end, '__tl("en-US")');
+    } else return;
+    helpers.add("__tl");
+  }
+
   // R5.
   function sinkCall(node: ts.CallExpression) {
     const callee = node.expression.getText().replace(/\s+/g, "");
@@ -355,7 +380,10 @@ export function analyze(
     else if (ts.isPropertyAssignment(node)) {
       const name = ts.isIdentifier(node.name) ? node.name.text : "";
       if (config.properties.test(name)) scanList(node.initializer);
-    } else if (ts.isCallExpression(node)) sinkCall(node);
+    } else if (ts.isCallExpression(node)) {
+      sinkCall(node);
+      localeArgument(node);
+    } else if (ts.isNewExpression(node)) localeArgument(node);
     else if (ts.isVariableDeclaration(node)) variable(node);
     else if (ts.isFunctionDeclaration(node)) {
       if (node.name && config.functionNames.test(node.name.text)) returns(node);

@@ -28,6 +28,14 @@ export function resolveLocale(
   return "en";
 }
 
+/** The Intl locale to format in: English keeps what the call site passed. */
+export function localeTag(
+  locale: Locale,
+  fallback?: string,
+): string | undefined {
+  return LOCALES.find(({ id }) => id === locale)?.tag ?? fallback;
+}
+
 /** The `document.cookie` assignment that stores a choice. */
 export function localeCookie(locale: Locale, secure: boolean): string {
   return [

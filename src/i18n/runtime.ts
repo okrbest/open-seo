@@ -7,7 +7,13 @@
 // until the catalog is in. Strings at module scope (nav items, column
 // definitions) are therefore evaluated in the right language, and changing the
 // language reloads the page instead of re-rendering.
-import { LOCALES, type Locale, localeCookie, resolveLocale } from "./locales";
+import {
+  LOCALES,
+  type Locale,
+  localeCookie,
+  localeTag,
+  resolveLocale,
+} from "./locales";
 import { type Catalog, createTranslator } from "./translate";
 
 export { LOCALES, type Locale };
@@ -42,6 +48,8 @@ if (!import.meta.env.SSR && locale !== "en") {
 export const __t = translator.t;
 export const __tf = translator.tf;
 export const __tx = translator.tx;
+/** The locale argument for Intl and toLocale*String calls. */
+export const __tl = (fallback?: string) => localeTag(locale, fallback);
 
 /** Stores the choice for this browser and reloads into it. */
 export function setLocale(next: Locale) {

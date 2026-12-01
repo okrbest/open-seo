@@ -193,6 +193,35 @@ describe("result positions, names and templates (R6-R8)", () => {
   });
 });
 
+describe("number and date locales (R9)", () => {
+  it("fills in a missing or default locale argument", () => {
+    expect(rewrite(`const a = n.toLocaleString();`)).toBe(
+      `const a = n.toLocaleString(__tl());`,
+    );
+    expect(
+      rewrite(`const a = d.toLocaleDateString(undefined, { month: "short" });`),
+    ).toBe(`const a = d.toLocaleDateString(__tl(), { month: "short" });`);
+    expect(rewrite(`const a = new Intl.NumberFormat([], options);`)).toBe(
+      `const a = new Intl.NumberFormat(__tl(), options);`,
+    );
+  });
+
+  it("keeps en-US as the English fallback", () => {
+    expect(
+      rewrite(
+        `const f = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });`,
+      ),
+    ).toBe(
+      `const f = new Intl.RelativeTimeFormat(__tl("en-US"), { numeric: "auto" });`,
+    );
+  });
+
+  it("leaves any other locale alone", () => {
+    const source = `const a = d.toLocaleTimeString("en-GB"); const b = new Intl.DisplayNames(["en"], o);`;
+    expect(rewrite(source)).toBe(source);
+  });
+});
+
 describe("output", () => {
   it("imports only the helpers it used, after directives", () => {
     const result = analyze(

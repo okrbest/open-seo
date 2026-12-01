@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { localeCookie, resolveLocale } from "@/i18n/locales";
+import { localeCookie, localeTag, resolveLocale } from "@/i18n/locales";
 import { createTranslator } from "@/i18n/translate";
 
 const { t, tf, tx } = createTranslator({
@@ -30,6 +30,17 @@ describe("localeCookie", () => {
       "openseo-locale=ko; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
     );
     expect(localeCookie("en", false)).not.toContain("Secure");
+  });
+});
+
+describe("localeTag", () => {
+  it("leaves English formatting to whatever the call site asked for", () => {
+    expect(localeTag("en")).toBeUndefined();
+    expect(localeTag("en", "en-US")).toBe("en-US");
+  });
+
+  it("formats in the display language otherwise", () => {
+    expect(localeTag("ko", "en-US")).toBe("ko-KR");
   });
 });
 
