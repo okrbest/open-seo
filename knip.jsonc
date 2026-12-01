@@ -9,6 +9,8 @@
     "src/standalone-server.ts",
     // Separately bundled MCP App, served as an inline HTML resource.
     "src/client/widgets/main.tsx",
+    // Fork: imported only by code the i18n build plugin generates (scripts/i18n).
+    "src/i18n/runtime.ts",
     // Every App manifest and Worker, read by the everyapp CLI and the
     // Cloudflare Vite plugin 2.x (AUTH_MODE=everyapp)
     "everyapp.config.ts",

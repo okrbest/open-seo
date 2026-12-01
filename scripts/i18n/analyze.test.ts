@@ -1,0 +1,232 @@
+import { describe, expect, it } from "vitest";
+import { analyze } from "./analyze.ts";
+import { config } from "./config.ts";
+
+const IMPORT = /^import \{[^}]+\} from "@\/i18n\/runtime";\n/;
+
+/** Transformed source without the injected import, or the input when untouched. */
+function rewrite(source: string, file = "src/client/Example.tsx") {
+  return analyze(source, file, config)?.code.replace(IMPORT, "") ?? source;
+}
+
+function messages(source: string, file = "src/client/Example.tsx") {
+  return analyze(source, file, config)?.messages ?? [];
+}
+
+describe("JSX text (R1)", () => {
+  it("wraps text that is the only child", () => {
+    expect(rewrite(`const a = <p>Save changes</p>;`)).toBe(
+      `const a = <p>{__t("Save changes")}</p>;`,
+    );
+    expect(messages(`const a = <p>Save changes</p>;`)).toEqual([
+      "Save changes",
+    ]);
+  });
+
+  it("joins wrapped lines the way JSX does and keeps the line breaks", () => {
+    const source = `const a = (\n  <p>\n    Save your\n    changes\n  </p>\n);`;
+    expect(rewrite(source)).toBe(
+      `const a = (\n  <p>\n    {__t("Save your changes")}\n  </p>\n);`,
+    );
+  });
+
+  it("keeps same-line spacing in the call and out of the message", () => {
+    expect(rewrite(`const a = <p> Saved </p>;`)).toBe(
+      `const a = <p>{__t(" Saved ")}</p>;`,
+    );
+    expect(messages(`const a = <p> Saved </p>;`)).toEqual(["Saved"]);
+  });
+
+  it("decodes entities", () => {
+    expect(messages(`const a = <p>Don&apos;t &amp; won&rsquo;t</p>;`)).toEqual([
+      "Don't & won’t",
+    ]);
+  });
+
+  it("leaves an element with an unknown entity alone", () => {
+    const source = `const a = <p>Hello &weirdentity; there</p>;`;
+    expect(rewrite(source)).toBe(source);
+  });
+
+  it("leaves text without letters and code elements alone", () => {
+    const source = `const a = <p><span>100%</span><code>pnpm dev</code></p>;`;
+    expect(rewrite(source)).toBe(source);
+  });
+});
+
+describe("mixed JSX children (R2)", () => {
+  it("builds one message with numbered placeholders", () => {
+    expect(rewrite(`const a = <p>Found <b>{n}</b> results</p>;`)).toBe(
+      `const a = <p>{__tx("Found <0/> results", [<b>{n}</b>])}</p>;`,
+    );
+  });
+
+  it("numbers expressions and elements in source order", () => {
+    expect(
+      rewrite(`const a = <p>{count} of <b>ten</b> used{suffix}</p>;`),
+    ).toBe(
+      `const a = <p>{__tx("{0} of <1/> used{2}", [(count), <b>{__t("ten")}</b>, (suffix)])}</p>;`,
+    );
+    expect(
+      messages(`const a = <p>{count} of <b>ten</b> used{suffix}</p>;`),
+    ).toEqual(["{0} of <1/> used{2}", "ten"]);
+  });
+
+  it("treats a whitespace expression as text", () => {
+    expect(rewrite(`const a = <p>Hello{" "}<b>{name}</b></p>;`)).toBe(
+      `const a = <p>{__tx("Hello <0/>", [<b>{name}</b>])}</p>;`,
+    );
+  });
+
+  it("translates strings inside a placeholder expression", () => {
+    expect(
+      rewrite(`const a = <p>Status: {ok ? "Active" : "Paused"}</p>;`),
+    ).toBe(
+      `const a = <p>{__tx("Status: {0}", [(ok ? __t("Active") : __t("Paused"))])}</p>;`,
+    );
+  });
+});
+
+describe("attributes, properties and sinks (R3-R5)", () => {
+  it("wraps listed attributes and leaves the rest", () => {
+    expect(
+      rewrite(
+        `const a = <Input placeholder="Search keywords" name="Query" />;`,
+      ),
+    ).toBe(
+      `const a = <Input placeholder={__t("Search keywords")} name="Query" />;`,
+    );
+  });
+
+  it("wraps listed object properties at module scope", () => {
+    expect(
+      rewrite(`const items = [{ to: "/p/Home", label: "Dashboard" }];`),
+    ).toBe(`const items = [{ to: "/p/Home", label: __t("Dashboard") }];`);
+  });
+
+  it("wraps each string of a listed array property", () => {
+    expect(rewrite(`const plan = { features: ["Unlimited projects"] };`)).toBe(
+      `const plan = { features: [__t("Unlimited projects")] };`,
+    );
+  });
+
+  it("wraps string arguments of sink calls", () => {
+    expect(rewrite(`toast.success("Keyword saved");`)).toBe(
+      `toast.success(__t("Keyword saved"));`,
+    );
+    expect(rewrite(`const s = z.string().min(1, "Name is required");`)).toBe(
+      `const s = z.string().min(1, __t("Name is required"));`,
+    );
+  });
+
+  it("ignores identifier-like values outside JSX children", () => {
+    const source = `const a = { label: "sm", title: "text-red-500 font-bold" };`;
+    expect(rewrite(source)).toBe(source);
+  });
+});
+
+describe("result positions, names and templates (R6-R8)", () => {
+  it("wraps the branches of a JSX child expression but not the condition", () => {
+    expect(
+      rewrite(
+        `const a = <p>{kind === "Big" ? "keywords" : fallback || "none"}</p>;`,
+      ),
+    ).toBe(
+      `const a = <p>{kind === "Big" ? __t("keywords") : fallback || __t("none")}</p>;`,
+    );
+  });
+
+  it("wraps variables and label maps that hold UI text", () => {
+    expect(rewrite(`const saveLabel = saving ? "Saving…" : "Save";`)).toBe(
+      `const saveLabel = saving ? __t("Saving…") : __t("Save");`,
+    );
+    expect(
+      rewrite(
+        `const STATUS_LABELS = { active: "Active", done: { ok: "Done" } };`,
+      ),
+    ).toBe(
+      `const STATUS_LABELS = { active: __t("Active"), done: { ok: __t("Done") } };`,
+    );
+  });
+
+  it("wraps strings returned by label functions, not by nested functions", () => {
+    expect(
+      rewrite(
+        `function statusLabel(s) { if (s) return "Active"; const f = () => "Inner value"; return f() ?? "Idle"; }`,
+      ),
+    ).toBe(
+      `function statusLabel(s) { if (s) return __t("Active"); const f = () => "Inner value"; return f() ?? __t("Idle"); }`,
+    );
+  });
+
+  it("turns a template into a formatted message", () => {
+    expect(rewrite("toast.success(`Deleted ${name} from ${list.name}`);")).toBe(
+      'toast.success(__tf("Deleted {0} from {1}", [(name), (list.name)]));',
+    );
+    expect(
+      messages("toast.success(`Deleted ${name} from ${list.name}`);"),
+    ).toEqual(["Deleted {0} from {1}"]);
+  });
+
+  it("wraps the extra strings listed for a file", () => {
+    const extra = {
+      ...config,
+      extraStrings: { "src/client/lib/time.ts": ["just now"] },
+    };
+    const source = `export const f = () => ok ? "just now" : "later";`;
+    expect(
+      analyze(source, "src/client/lib/time.ts", extra)?.code.replace(
+        IMPORT,
+        "",
+      ),
+    ).toBe(`export const f = () => ok ? __t("just now") : "later";`);
+  });
+
+  it("leaves types, imports, comparisons and object keys alone", () => {
+    const source = [
+      `import x from "Some Module";`,
+      `type T = { label: "Dashboard" };`,
+      `const a = { "Save changes": 1 };`,
+      `if (v === "Save changes") run("Save changes");`,
+    ].join("\n");
+    expect(rewrite(source)).toBe(source);
+  });
+});
+
+describe("output", () => {
+  it("imports only the helpers it used, after directives", () => {
+    const result = analyze(
+      `"use client";\nconst a = <p>Save</p>;`,
+      "src/client/Example.tsx",
+      config,
+    );
+    expect(result?.code).toBe(
+      `"use client";\nimport { __t } from "@/i18n/runtime";\nconst a = <p>{__t("Save")}</p>;`,
+    );
+  });
+
+  it("returns nothing for a file without UI text", () => {
+    expect(
+      analyze(`export const a = 1;`, "src/client/a.ts", config),
+    ).toBeNull();
+  });
+
+  it("is stable when run on its own output", () => {
+    const once = analyze(
+      `const a = <p title="Hello there">Found <b>{n}</b> results</p>;`,
+      "src/client/Example.tsx",
+      config,
+    );
+    expect(analyze(once!.code, "src/client/Example.tsx", config)).toBeNull();
+  });
+
+  it("maps a rewritten string back to its source line", () => {
+    const result = analyze(
+      `const a = 1;\nconst b = <p>Save</p>;`,
+      "src/client/Example.tsx",
+      config,
+    );
+    expect(result?.map.sources).toEqual(["src/client/Example.tsx"]);
+    expect(result?.map.mappings.split(";").length).toBeGreaterThanOrEqual(3);
+  });
+});
