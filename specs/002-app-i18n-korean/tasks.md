@@ -98,3 +98,9 @@
 - 동작 테스트에는 구현 전 실패와 구현 후 통과를 연결한다. 문서·번역만 바꾸면 해당 없음과 이유를 기록한다.
 - 브랜치 마무리: 최신 검증과 converge 뒤에 진행한다. 남은 과제가 있으면 구현·리뷰·검증으로 돌아간다.
 - 원본 관련 변경이면 원본 SHA와 cherry-pick·adapt·exclude·spec·건너뜀·기준선 판정을 남긴다.
+
+## Phase 8: Convergence
+
+- [ ] T033 호스팅 모드에서 온보딩·결제·조직 설정 화면을 한국어로 열어 번역 비율과 배치를 확인하고 `specs/002-app-i18n-korean/verification.md`에 더한다 per SC-001 (partial)
+- [ ] T034 Every App 배포 환경(`everyapp deploy`의 빌드)에서 한국어 표시와 언어 전환을 확인한다. 로컬에서는 원본의 보호 장치 때문에 이 빌드를 실행할 수 없다 per FR-014 (partial)
+- [ ] T035 `src/client/features/ai-visibility/shared.tsx`의 `AiMatchBadge`가 `Mentioned`·`Cited`를 영어로 표시한다. 같은 값이 표시와 비교에 함께 쓰여서 플러그인이 바꿀 수 없으므로, 그대로 둘지 원본에 구조 변경을 제안할지 정한다 per FR-001 (partial)
