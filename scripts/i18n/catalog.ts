@@ -18,7 +18,9 @@ export function merge(
   prune = false,
 ): Catalog {
   const next: Catalog = prune ? {} : { ...catalog };
-  for (const message of messages) next[message] = catalog[message] ?? "";
+  for (const message of messages) {
+    next[message] = Object.hasOwn(catalog, message) ? catalog[message] : "";
+  }
   return sorted(next);
 }
 
@@ -29,10 +31,19 @@ export function serialize(catalog: Catalog): string {
 const placeholders = (text: string) =>
   [...text.matchAll(/\{\d+\}|<\d+\/>/g)].map((match) => match[0]);
 
-/** Whether a translation refers to a placeholder its source does not have. */
-function inventsPlaceholder(source: string, translation: string): boolean {
-  const known = new Set(placeholders(source));
-  return placeholders(translation).some((token) => !known.has(token));
+/**
+ * A translation may reorder placeholders and may drop a value such as an
+ * English plural suffix. It may not use a placeholder its source lacks, and it
+ * must keep every element, which is a link or a control.
+ */
+function breaksPlaceholders(source: string, translation: string): boolean {
+  if (!translation) return false;
+  const known = placeholders(source);
+  const used = placeholders(translation);
+  return (
+    used.some((token) => !known.includes(token)) ||
+    known.some((token) => token.startsWith("<") && !used.includes(token))
+  );
 }
 
 export function compare(messages: readonly string[], catalog: Catalog) {
@@ -46,9 +57,8 @@ export function compare(messages: readonly string[], catalog: Catalog) {
     unused: Object.keys(catalog)
       .filter((key) => !used.has(key))
       .sort(),
-    /** A translation may reorder or drop placeholders, never add one. */
     placeholderErrors: Object.keys(catalog)
-      .filter((key) => inventsPlaceholder(key, catalog[key]))
+      .filter((key) => breaksPlaceholders(key, catalog[key]))
       .sort(),
   };
 }

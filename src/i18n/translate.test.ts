@@ -19,6 +19,10 @@ describe("resolveLocale", () => {
     expect(resolveLocale("", ["ja-JP", "ko-KR", "en-US"])).toBe("ko");
   });
 
+  it("compares whole language subtags, so Konkani is not Korean", () => {
+    expect(resolveLocale("", ["kok-IN"])).toBe("en");
+  });
+
   it("ignores a stored value that is not a supported locale", () => {
     expect(resolveLocale("openseo-locale=xx", ["fr-FR"])).toBe("en");
   });

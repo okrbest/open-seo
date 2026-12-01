@@ -10,6 +10,10 @@ describe("merge", () => {
     });
   });
 
+  it("treats a message named like an Object method as any other", () => {
+    expect(merge(["constructor"], {})).toEqual({ constructor: "" });
+  });
+
   it("drops messages the sources no longer have when pruning", () => {
     expect(merge(["Save"], { Save: "저장", Old: "예전" }, true)).toEqual({
       Save: "저장",
@@ -41,14 +45,19 @@ describe("compare", () => {
     });
   });
 
-  // A translation may reorder placeholders, and may drop one: "{0} keyword{1}"
-  // carries an English plural suffix that Korean has no use for.
-  it("accepts reordered or dropped placeholders and reports invented ones", () => {
-    const report = compare(["{0} of <1/>", "{0} keyword{1}", "Bye {0}"], {
-      "{0} of <1/>": "<1/> 중 {0}",
-      "{0} keyword{1}": "키워드 {0}개",
-      "Bye {0}": "{0} {1} 안녕",
-    });
-    expect(report.placeholderErrors).toEqual(["Bye {0}"]);
+  // A translation may reorder placeholders, and may drop a value: "{0}
+  // keyword{1}" carries an English plural suffix that Korean has no use for.
+  // An element is a link or a button, so losing one loses a control.
+  it("accepts reordered placeholders and dropped values, not invented ones or dropped elements", () => {
+    const report = compare(
+      ["{0} of <1/>", "{0} keyword{1}", "Bye {0}", "Open <0/> now"],
+      {
+        "{0} of <1/>": "<1/> 중 {0}",
+        "{0} keyword{1}": "키워드 {0}개",
+        "Bye {0}": "{0} {1} 안녕",
+        "Open <0/> now": "지금 열기",
+      },
+    );
+    expect(report.placeholderErrors).toEqual(["Bye {0}", "Open <0/> now"]);
   });
 });

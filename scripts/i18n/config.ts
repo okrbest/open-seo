@@ -5,6 +5,20 @@
 const TEXT_SUFFIX =
   "Label|Title|Description|Message|Text|Hint|Placeholder|Tooltip|Heading|Subtitle|Note|Intro|Step";
 
+/**
+ * Names that are one of the words or end in one at a word boundary: `label`,
+ * `saveLabel`, `STATUS_LABELS`. A plain suffix would also take `context`.
+ */
+function nameEndingIn(words: string): RegExp {
+  const capitalized = words.replace(
+    /(^|\|)(\w)/g,
+    (_, bar: string, letter: string) => bar + letter.toUpperCase(),
+  );
+  return new RegExp(
+    `^(${words})s?$|[a-z0-9](${capitalized})s?$|(^|_)(${words.toUpperCase()})S?$`,
+  );
+}
+
 export type I18nConfig = {
   /** Repo-relative paths the plugin rewrites. */
   include: RegExp[];
@@ -54,8 +68,9 @@ export const config: I18nConfig = {
   sinks:
     /^(toast|toast\.(success|error|info|warning|loading|message)|pageHead|getStandardErrorMessage|confirm|window\.confirm|alert|set[A-Z]\w*(Error|Message))$/,
   sinkMethods: /^(min|max|length|email|url|regex|refine|nonempty)$/,
-  names:
-    /(label|title|description|message|text|heading|placeholder|tooltip|hint|caption|subtitle|copy|reason|help|tip|note|notice)s?$/i,
+  names: nameEndingIn(
+    "label|title|description|message|text|heading|placeholder|tooltip|hint|caption|subtitle|copy|reason|help|tip|note|notice",
+  ),
   functionNames:
     /(Label|Title|Description|Message|Text|Copy|Note|Notice|Hint|Error|Status|Reason)$|^(describe|format)[A-Z]/,
   skipElements: ["code", "pre", "kbd", "script", "style"],

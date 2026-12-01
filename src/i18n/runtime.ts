@@ -18,10 +18,20 @@ import { type Catalog, createTranslator } from "./translate";
 
 export { LOCALES, type Locale };
 
+function browserLocale(): Locale {
+  try {
+    return resolveLocale(document.cookie, navigator.languages);
+  } catch {
+    // Reading cookies can throw in a sandboxed frame; English always works.
+    return "en";
+  }
+}
+
 /** The display language. Always English on the server, which renders no UI. */
-export const locale: Locale = import.meta.env.SSR
-  ? "en"
-  : resolveLocale(document.cookie, navigator.languages);
+export const locale: Locale =
+  import.meta.env.SSR || typeof document === "undefined"
+    ? "en"
+    : browserLocale();
 
 const catalogs: Record<Exclude<Locale, "en">, () => Promise<Catalog>> = {
   ko: async () => (await import("./locales/ko.json")).default,

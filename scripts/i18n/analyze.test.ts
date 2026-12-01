@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "./analyze.ts";
-import { config } from "./config.ts";
+import { config, isUiSource } from "./config.ts";
 
 const IMPORT = /^import \{[^}]+\} from "@\/i18n\/runtime";\n/;
 
@@ -12,6 +12,17 @@ function rewrite(source: string, file = "src/client/Example.tsx") {
 function messages(source: string, file = "src/client/Example.tsx") {
   return analyze(source, file, config)?.messages ?? [];
 }
+
+describe("isUiSource", () => {
+  it("takes app sources and listed extras, not tests, server routes or widgets", () => {
+    expect(isUiSource("src/client/components/Sidebar.tsx")).toBe(true);
+    expect(isUiSource("src/shared/researchScope.ts")).toBe(true);
+    expect(isUiSource("src/client/lib/format.test.ts")).toBe(false);
+    expect(isUiSource("src/routes/api/health.ts")).toBe(false);
+    expect(isUiSource("src/client/widgets/main.tsx")).toBe(false);
+    expect(isUiSource("src/server/billing/invoices.ts")).toBe(false);
+  });
+});
 
 describe("JSX text (R1)", () => {
   it("wraps text that is the only child", () => {
@@ -175,6 +186,16 @@ describe("result positions, names and templates (R6-R8)", () => {
     );
   });
 
+  // `context` only happens to end in "text", and a list of records is data
+  // (chat messages, request payloads), not a map of labels.
+  it("leaves lookalike names and arrays of records alone", () => {
+    const source = [
+      `const context = { source: "Keyword Research" };`,
+      `const messages = [{ role: "user", content: "Find Quick Wins" }];`,
+    ].join("\n");
+    expect(rewrite(source)).toBe(source);
+  });
+
   it("wraps strings returned by label functions, not by nested functions", () => {
     expect(
       rewrite(
@@ -192,6 +213,16 @@ describe("result positions, names and templates (R6-R8)", () => {
     expect(
       messages("toast.success(`Deleted ${name} from ${list.name}`);"),
     ).toEqual(["Deleted {0} from {1}"]);
+  });
+
+  it("translates strings inside a template placeholder", () => {
+    expect(
+      rewrite(
+        'toast.success(`Saved ${n}${skipped ? ` (${skipped} skipped)` : ""}`);',
+      ),
+    ).toBe(
+      'toast.success(__tf("Saved {0}{1}", [(n), (skipped ? __tf(" ({0} skipped)", [(skipped)]) : "")]));',
+    );
   });
 
   it("wraps the extra strings listed for a file", () => {
@@ -275,13 +306,22 @@ describe("output", () => {
     expect(analyze(once!.code, "src/client/Example.tsx", config)).toBeNull();
   });
 
-  it("maps a rewritten string back to its source line", () => {
-    const result = analyze(
-      `const a = 1;\nconst b = <p>Save</p>;`,
-      "src/client/Example.tsx",
-      config,
+  it("is stable for the extra strings of a file too", () => {
+    const file = "src/client/Tabs.tsx";
+    const extra = { ...config, extraStrings: { [file]: ["Overview"] } };
+    const once = analyze(
+      `const tabs = [["overview", "Overview"]];`,
+      file,
+      extra,
     );
+    expect(once?.code).toContain(`["overview", __t("Overview")]`);
+    expect(analyze(once!.code, file, extra)).toBeNull();
+  });
+
+  it("returns a source map that names the original file and its content", () => {
+    const source = `const a = 1;\nconst b = <p>Save</p>;`;
+    const result = analyze(source, "src/client/Example.tsx", config);
     expect(result?.map.sources).toEqual(["src/client/Example.tsx"]);
-    expect(result?.map.mappings.split(";").length).toBeGreaterThanOrEqual(3);
+    expect(result?.map.sourcesContent).toEqual([source]);
   });
 });

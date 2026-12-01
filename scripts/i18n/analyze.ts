@@ -98,6 +98,16 @@ type StringNode = ts.StringLiteral | ts.NoSubstitutionTemplateLiteral;
 const isStringNode = (node: ts.Node): node is StringNode =>
   ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 
+/** Already the message of a lookup: the file has been through the plugin. */
+function isHelperArgument(node: ts.Node): boolean {
+  const parent = node.parent;
+  return (
+    ts.isCallExpression(parent) &&
+    ts.isIdentifier(parent.expression) &&
+    /^__t[fx]?$/.test(parent.expression.text)
+  );
+}
+
 function unwrap(node: ts.Expression): ts.Expression {
   while (
     ts.isParenthesizedExpression(node) ||
@@ -141,6 +151,7 @@ export function analyze(
 
   function literal(node: StringNode, shown: boolean) {
     if (handled.has(node) || !isProse(node.text, shown)) return;
+    if (isHelperArgument(node)) return;
     handled.add(node);
     const text = call("__t", node.text, ")");
     const braces = ts.isJsxAttribute(node.parent);
@@ -159,6 +170,8 @@ export function analyze(
     handled.add(node);
     replace(node.head.getStart(), node.head.end, call("__tf", message, ", [("));
     node.templateSpans.forEach((span, index) => {
+      // What a placeholder evaluates to is shown too: `${n === 1 ? "" : "s"}`.
+      scan(span.expression, shown);
       const last = index === node.templateSpans.length - 1;
       replace(span.literal.getStart(), span.literal.end, last ? ")])" : "), (");
     });
@@ -211,7 +224,10 @@ export function analyze(
   function scanDeep(expression: ts.Expression): void {
     const node = unwrap(expression);
     if (ts.isArrayLiteralExpression(node)) {
-      for (const element of node.elements) scanDeep(element);
+      // A list of records is data (chat messages, payloads), not labels.
+      for (const element of node.elements) {
+        if (!ts.isObjectLiteralExpression(unwrap(element))) scanDeep(element);
+      }
     } else if (ts.isObjectLiteralExpression(node)) {
       for (const property of node.properties) {
         if (ts.isPropertyAssignment(property)) scanDeep(property.initializer);

@@ -22,7 +22,7 @@ export function resolveLocale(
   const stored = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]*)`).exec(cookie)?.[1];
   if (isLocale(stored)) return stored;
   for (const language of languages) {
-    const primary = language.slice(0, 2).toLowerCase();
+    const primary = language.split(/[-_]/)[0].toLowerCase();
     if (isLocale(primary)) return primary;
   }
   return "en";
