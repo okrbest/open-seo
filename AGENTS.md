@@ -59,7 +59,7 @@ brainstorming의 기본 `writing-plans` 전환 대신 spec-kit으로 넘긴다. 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/001-adopt-workflow/plan.md
+at specs/002-app-i18n-korean/plan.md
 <!-- SPECKIT END -->
 <!-- prettier-ignore-end -->
 
