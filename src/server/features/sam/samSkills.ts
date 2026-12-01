@@ -49,6 +49,9 @@ function parseSkill(path: string, raw: string): SamSkill | null {
   }
   const frontmatter = parsed.data;
   if (frontmatter.metadata?.internal === true) return null;
+  // Fork: the spec-kit workflow skills are repo-dev tooling. Spec Kit generates
+  // their frontmatter, so they carry no `metadata.internal` and go by name.
+  if (frontmatter.name.startsWith("speckit-")) return null;
   // Public for `npx skills add` users but not an in-app workflow: it drafts
   // GitHub issues for contributors, which SAM has no surface for.
   if (frontmatter.name === "simple-issue-description") return null;
