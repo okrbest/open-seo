@@ -78,7 +78,7 @@ function decodeEntities(text: string): string | null {
 function looksLikeCode(text: string): boolean {
   const words = text.trim().split(/\s+/);
   return (
-    words.every((word) => /^[!a-z0-9[\]().%#:/_-]+$/.test(word)) &&
+    words.every((word) => /^[!*&>a-z0-9[\]().%#:/_-]+$/.test(word)) &&
     words.some((word) => /[-:/[.0-9_]/.test(word))
   );
 }
@@ -189,8 +189,22 @@ export function analyze(
   /** A value, or each element of an array of values. */
   function scanList(expression: ts.Expression) {
     const node = unwrap(expression);
+    // `header: () => "Tags"` shows what the function returns.
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+      return returns(node);
+    }
     if (!ts.isArrayLiteralExpression(node)) return scan(node, false);
     for (const element of node.elements) scan(element, false);
+  }
+
+  // A destructured prop's default: `{ title = "Untitled" }`.
+  function propDefault(node: ts.BindingElement) {
+    const key = node.propertyName ?? node.name;
+    if (!node.initializer) return;
+    if (!ts.isIdentifier(key) && !ts.isStringLiteral(key)) return;
+    if (config.attributes.test(key.text) || config.properties.test(key.text)) {
+      scanList(node.initializer);
+    }
   }
 
   /** Every string value in a nested map of labels. */
@@ -385,6 +399,7 @@ export function analyze(
       localeArgument(node);
     } else if (ts.isNewExpression(node)) localeArgument(node);
     else if (ts.isVariableDeclaration(node)) variable(node);
+    else if (ts.isBindingElement(node)) propDefault(node);
     else if (ts.isFunctionDeclaration(node)) {
       if (node.name && config.functionNames.test(node.name.text)) returns(node);
     } else if (isStringNode(node) && extra.has(node.text)) extraString(node);

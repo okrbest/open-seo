@@ -40,7 +40,11 @@ export const config: I18nConfig = {
     /^src\/i18n\//,
   ],
   // The pickers live with the runtime but carry UI text of their own.
-  extraFiles: ["src/i18n/LanguageMenu.tsx"],
+  extraFiles: [
+    "src/i18n/LanguageMenu.tsx",
+    // Scope labels and descriptions shown in the research scope dropdown.
+    "src/shared/researchScope.ts",
+  ],
   attributes: new RegExp(
     `^(aria-label|aria-description|aria-placeholder|aria-valuetext|title|label|description|placeholder|alt|fallback|errorFallback|summary|note|hint|help|text|message|error|cta|heading|subtitle|caption|tooltip)$|(${TEXT_SUFFIX})$`,
   ),
@@ -55,7 +59,14 @@ export const config: I18nConfig = {
   functionNames:
     /(Label|Title|Description|Message|Text|Copy|Note|Notice|Hint|Error|Status|Reason)$|^(describe|format)[A-Z]/,
   skipElements: ["code", "pre", "kbd", "script", "style"],
-  extraStrings: {},
+  extraStrings: {
+    // Tab labels held in [value, label] pairs, which no rule can recognise.
+    "src/client/features/dashboard/DashboardPage.tsx": [
+      "Overview",
+      "Keywords",
+      "Backlinks",
+    ],
+  },
 };
 
 /** Whether a repo-relative path holds UI text the plugin should rewrite. */

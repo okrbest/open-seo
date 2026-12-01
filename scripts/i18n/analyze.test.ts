@@ -104,6 +104,22 @@ describe("attributes, properties and sinks (R3-R5)", () => {
     ).toBe(`const items = [{ to: "/p/Home", label: __t("Dashboard") }];`);
   });
 
+  it("wraps what a listed property returns when it is a function", () => {
+    expect(rewrite(`const column = { header: () => "Tags" };`)).toBe(
+      `const column = { header: () => __t("Tags") };`,
+    );
+  });
+
+  it("wraps the default value of a listed prop", () => {
+    expect(
+      rewrite(
+        `function Table({ "aria-label": ariaLabel = "Research scope", rowLabel = () => "Select row", size = "Small size" }) {}`,
+      ),
+    ).toBe(
+      `function Table({ "aria-label": ariaLabel = __t("Research scope"), rowLabel = () => __t("Select row"), size = "Small size" }) {}`,
+    );
+  });
+
   it("wraps each string of a listed array property", () => {
     expect(rewrite(`const plan = { features: ["Unlimited projects"] };`)).toBe(
       `const plan = { features: [__t("Unlimited projects")] };`,
@@ -120,7 +136,7 @@ describe("attributes, properties and sinks (R3-R5)", () => {
   });
 
   it("ignores identifier-like values outside JSX children", () => {
-    const source = `const a = { label: "sm", title: "text-red-500 font-bold" };`;
+    const source = `const a = { label: "sm", title: "text-red-500 *:[svg]:bold" };`;
     expect(rewrite(source)).toBe(source);
   });
 });
