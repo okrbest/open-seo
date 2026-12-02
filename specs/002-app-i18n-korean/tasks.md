@@ -72,7 +72,7 @@
 - [x] T029 `pnpm run ci:check`와 `pnpm run test:ci`를 실행해서 기준선과 비교한다
 - [x] T030 독립 리뷰(명세 준수, 코드 품질)를 받고 Critical·Important 문제를 해결한다
 - [x] T031 quickstart.md 전체를 실행하고 SC-001~SC-008의 결과를 `specs/002-app-i18n-korean/verification.md`에 적는다
-- [ ] T032 converge로 명세와 구현을 비교하고 남은 과제를 정리한 뒤 브랜치를 마무리한다
+- [x] T032 converge로 명세와 구현을 비교하고 남은 과제를 정리한 뒤 브랜치를 마무리한다
 
 ## Dependencies
 
